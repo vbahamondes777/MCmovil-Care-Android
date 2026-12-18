@@ -10,7 +10,7 @@ import org.json.JSONObject
  * existentes; las columnas relacionales permiten inspeccionar y consultar los datos.
  * No almacena fotos en la BD: se conservan en SharedPreferences como antes.
  */
-class CareDatabaseHelper(context: Context) : SQLiteOpenHelper(context, "mcmovil_care.db", null, 1) {
+class CareDatabaseHelper(context: Context) : SQLiteOpenHelper(context, "mcmovil_care.db", null, 2) {
     companion object {
         private val tables = mapOf(
             "devices" to "equipos",
@@ -25,7 +25,7 @@ class CareDatabaseHelper(context: Context) : SQLiteOpenHelper(context, "mcmovil_
 
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL("CREATE TABLE IF NOT EXISTS usuarios (id INTEGER PRIMARY KEY AUTOINCREMENT, usuario TEXT NOT NULL UNIQUE, rol TEXT NOT NULL)")
-        db.execSQL("INSERT OR IGNORE INTO usuarios(usuario,rol) VALUES ('cliente','Cliente'),('tecnico','Técnico'),('admin','Administrador')")
+        db.execSQL("INSERT OR IGNORE INTO usuarios(usuario,rol) VALUES ('cliente','Cliente'),('tecnico','Técnico'),('recepcion','Recepcionista'),('admin','Administrador')")
         for (table in tables.values) {
             db.execSQL("CREATE TABLE IF NOT EXISTS $table (posicion INTEGER PRIMARY KEY, nombre TEXT, numero_serie TEXT, propietario TEXT, estado TEXT, numero_orden TEXT, archivado INTEGER NOT NULL DEFAULT 0, datos_json TEXT NOT NULL)")
         }
@@ -35,7 +35,10 @@ class CareDatabaseHelper(context: Context) : SQLiteOpenHelper(context, "mcmovil_
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
-        // Versión inicial: las futuras migraciones deben conservar los registros.
+        // Migración aditiva: agrega el usuario de recepción sin borrar datos existentes.
+        if (oldVersion < 2) {
+            db.execSQL("INSERT OR IGNORE INTO usuarios(usuario,rol) VALUES ('recepcion','Recepcionista')")
+        }
     }
 
     fun hasData(key: String): Boolean {
