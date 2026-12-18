@@ -334,6 +334,7 @@ open class CareScreensActivity : Activity() {
         label("Selecciona tu tipo de usuario",19,true)
         button("Soy cliente") { roleLogin("Cliente") }
         button("Soy técnico") { roleLogin("Técnico") }
+        button("Soy recepcionista") { roleLogin("Recepcionista") }
         button("Soy administrador") { roleLogin("Administrador") }
         label("Accede con tus credenciales para continuar.",13)
     }
@@ -386,6 +387,13 @@ open class CareScreensActivity : Activity() {
                 button("Crear cotización") { createQuote() }
                 button("Atender solicitudes") { manageRequests() }
                 button("Capturar evidencias") { evidencePage() }
+            }
+            "Recepcionista" -> {
+                label("Panel de recepción",18,true)
+                button("Mi perfil y foto") { profilePage() }
+                noticeButton()
+                button("Consultar equipos") { devices() }
+                button("Consultar solicitudes") { requests() }
             }
             "Administrador" -> {
                 label("Centro de administración",18,true)
@@ -691,9 +699,14 @@ open class CareScreensActivity : Activity() {
     }
 
     private fun requests() {
-        if (role != "Cliente" && role != "Administrador") { home(); return }
+        if (role != "Cliente" && role != "Administrador" && role != "Recepcionista") { home(); return }
         if (role == "Administrador") reconcileLegacyDeliveredRequests()
-        page(if (role == "Administrador") "Supervisar solicitudes" else "Mis solicitudes", ::home)
+        val title = when (role) {
+            "Administrador" -> "Supervisar solicitudes"
+            "Recepcionista" -> "Consultar solicitudes"
+            else -> "Mis solicitudes"
+        }
+        page(title, ::home)
         val a = arr("requests")
         var shown = 0
         for (i in 0 until a.length()) {
